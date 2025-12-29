@@ -1,0 +1,41 @@
+-- Crear base de datos
+CREATE DATABASE IF NOT EXISTS bd_ventas;
+USE bd_ventas;
+
+-- Tabla Producto
+CREATE TABLE Producto (
+    codigo VARCHAR(20) PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    categoria VARCHAR(50),
+    precio DECIMAL(10,2) NOT NULL
+);
+
+-- Tabla Venta
+CREATE TABLE Venta (
+    idVenta INT AUTO_INCREMENT PRIMARY KEY,
+    cliente VARCHAR(100) NOT NULL,
+    fecha DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla DetalleVenta
+CREATE TABLE DetalleVenta (
+    idDetalle INT AUTO_INCREMENT PRIMARY KEY,
+    idVenta INT,
+    codigoProducto VARCHAR(20),
+    cantidad INT NOT NULL,
+    precioUnitario DECIMAL(10,2),
+    subtotal DECIMAL(10,2),
+    FOREIGN KEY (idVenta) REFERENCES Venta(idVenta) ON DELETE CASCADE,
+    FOREIGN KEY (codigoProducto) REFERENCES Producto(codigo)
+);
+
+-- Insertar datos de ejemplo
+INSERT INTO Producto (codigo, nombre, categoria, precio) VALUES
+('PROD001', 'Laptop Dell', 'Tecnología', 1200.00),
+('PROD002', 'Mouse Inalámbrico', 'Tecnología', 25.50),
+('PROD003', 'Teclado Mecánico', 'Tecnología', 89.99),
+('PROD004', 'Monitor 24"', 'Tecnología', 199.99);
+
+INSERT INTO Venta (cliente, fecha) VALUES
+('Juan Pérez', '2025-12-21 10:30:00'),
+('María López', '2025-12-21 14:45:00');
