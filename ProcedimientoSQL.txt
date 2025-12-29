@@ -1,0 +1,149 @@
+-- Procedimiento para INSERTAR un producto
+CREATE PROCEDURE sp_Producto_Insertar
+    @codigo VARCHAR(20),
+    @nombre VARCHAR(100),
+    @categoria VARCHAR(50),
+    @precio DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    BEGIN TRY
+        -- Verificar si el código ya existe
+        IF EXISTS (SELECT 1 FROM Producto WHERE codigo = @codigo)
+        BEGIN
+            RAISERROR('El código del producto ya existe', 16, 1);
+            RETURN;
+        END
+        
+        -- Insertar el nuevo producto
+        INSERT INTO Producto (codigo, nombre, categoria, precio)
+        VALUES (@codigo, @nombre, @categoria, @precio);
+        
+        SELECT 'Producto insertado correctamente' AS Mensaje;
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR(@ErrorMessage, 16, 1);
+    END CATCH
+END;
+GO
+
+-- Procedimiento para ACTUALIZAR un producto
+CREATE PROCEDURE sp_Producto_Actualizar
+    @codigo VARCHAR(20),
+    @nombre VARCHAR(100) = NULL,
+    @categoria VARCHAR(50) = NULL,
+    @precio DECIMAL(10,2) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    BEGIN TRY
+        -- Verificar si el producto existe
+        IF NOT EXISTS (SELECT 1 FROM Producto WHERE codigo = @codigo)
+        BEGIN
+            RAISERROR('El producto no existe', 16, 1);
+            RETURN;
+        END
+        
+        -- Actualizar solo los campos proporcionados
+        UPDATE Producto 
+        SET 
+            nombre = ISNULL(@nombre, nombre),
+            categoria = ISNULL(@categoria, categoria),
+            precio = ISNULL(@precio, precio)
+        WHERE codigo = @codigo;
+        
+        SELECT 'Producto actualizado correctamente' AS Mensaje;
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR(@ErrorMessage, 16, 1);
+    END CATCH
+END;
+GO
+
+-- Procedimiento para ELIMINAR un producto
+CREATE PROCEDURE sp_Producto_Eliminar
+    @codigo VARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    BEGIN TRY
+        -- Verificar si el producto existe
+        IF NOT EXISTS (SELECT 1 FROM Producto WHERE codigo = @codigo)
+        BEGIN
+            RAISERROR('El producto no existe', 16, 1);
+            RETURN;
+        END
+        
+        -- Eliminar el producto
+        DELETE FROM Producto WHERE codigo = @codigo;
+        
+        SELECT 'Producto eliminado correctamente' AS Mensaje;
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR(@ErrorMessage, 16, 1);
+    END CATCH
+END;
+GO
+
+-- Procedimiento para CONSULTAR productos (con filtros opcionales)
+CREATE PROCEDURE sp_Producto_Consultar
+    @codigo VARCHAR(20) = NULL,
+    @nombre VARCHAR(100) = NULL,
+    @categoria VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    SELECT 
+        codigo,
+        nombre,
+        categoria,
+        precio,
+        GETDATE() AS fecha_consulta
+    FROM Producto
+    WHERE 
+        (@codigo IS NULL OR codigo LIKE '%' + @codigo + '%')
+        AND (@nombre IS NULL OR nombre LIKE '%' + @nombre + '%')
+        AND (@categoria IS NULL OR categoria = @categoria)
+    ORDER BY nombre;
+END;
+GO
+
+-- Procedimiento para OBTENER un producto por código
+CREATE PROCEDURE sp_Producto_ObtenerPorCodigo
+    @codigo VARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    SELECT 
+        codigo,
+        nombre,
+        categoria,
+        precio
+    FROM Producto
+    WHERE codigo = @codigo;
+END;
+GO
+
+-- Procedimiento para OBTENER todos los productos
+CREATE PROCEDURE sp_Producto_ObtenerTodos
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    SELECT 
+        codigo,
+        nombre,
+        categoria,
+        precio
+    FROM Producto
+    ORDER BY nombre;
+END;
+GO
